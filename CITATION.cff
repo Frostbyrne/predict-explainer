@@ -7,4 +7,6 @@ authors:
 repository-code: "https://github.com/Frostbyrne/predict-explainer"
 url: "https://frostbyrne.github.io/predict-explainer/"
 license: MIT
+version: 1.0.2
+date-released: 2026-12-07
 keywords: [compression, information theory, arithmetic coding, context mixing, education, explorable explanation]
