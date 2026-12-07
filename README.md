@@ -12,6 +12,13 @@ and you can click any character to see:
 
 Every run is decompressed and checked byte for byte in the page.
 
+A **Repeat-finding** view shades the same text by where a gzip-style LZ77 parse spends its
+bits (`lz.js`: 32 KB window, lazy matching, ideal entropy coding; within ~9% of real `gzip -9`
+on test files), so you can compare the two strategies character by character.
+
+**Embed the demo in a lesson:**
+`<iframe src="https://frostbyrne.github.io/predict-explainer/#embed" width="100%" height="720" style="border:0"></iframe>`
+
 **Live page:** https://frostbyrne.github.io/predict-explainer/
 
 ## Results
