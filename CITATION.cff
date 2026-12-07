@@ -1,0 +1,10 @@
+cff-version: 1.2.0
+message: "If you use this explainer or its code in teaching or research, please cite it as below."
+title: "Prediction is compression: an interactive explainer of context-mixing compression"
+type: software
+authors:
+  - name: "predict-explainer contributors"
+repository-code: "https://github.com/Frostbyrne/predict-explainer"
+url: "https://frostbyrne.github.io/predict-explainer/"
+license: MIT
+keywords: [compression, information theory, arithmetic coding, context mixing, education, explorable explanation]

@@ -21,6 +21,30 @@ on test files), so you can compare the two strategies character by character.
 
 **Live page:** https://frostbyrne.github.io/predict-explainer/
 
+## Hands-on widgets (all embeddable with `#embed`)
+
+| Page | What it teaches |
+|---|---|
+| [Explainer](https://frostbyrne.github.io/predict-explainer/) | Live compressor, per-character bit heatmap, model inspector, gzip-style LZ77 comparison |
+| [Build a compressor](https://frostbyrne.github.io/predict-explainer/lab.html) | Toggle each model, mixing and SSE; measured ladder on 1 MB of Wikipedia |
+| [Arithmetic coding](https://frostbyrne.github.io/predict-explainer/arith.html) | Step-through symbol-level coding with exact fractions, then exact decoding |
+| [Shannon's guessing game](https://frostbyrne.github.io/predict-explainer/guess.html) | Shannon's 1951 experiment: measure your own entropy bounds and race the machine |
+| [For teachers](https://frostbyrne.github.io/predict-explainer/lessons.html) | Three 45-minute lesson plans with worksheets, answer keys and embed codes |
+
+### What each component is worth (1 MB of enwik8, measured by `ladder.js`)
+
+| Model | Bytes | Bits/char |
+|---|---:|---:|
+| order-0 only | 609,554 | 4.876 |
+| + order 1 | 476,361 | 3.811 |
+| + order 2 | 393,473 | 3.148 |
+| + order 3 | 339,124 | 2.713 |
+| + order 4 | 312,604 | 2.501 |
+| + order 6 (plain averaging, which gets worse) | 314,319 | 2.515 |
+| + word model | 306,249 | 2.450 |
+| learned mixer instead of averaging | 265,433 | 2.123 |
+| + SSE (full model) | 264,366 | 2.115 |
+
 ## Results
 
 On the first 1,000,000 bytes of `enwik8` (English Wikipedia):

@@ -1,8 +1,11 @@
 // cm.js — a small, readable context-mixing compressor (bitwise, PAQ-style) for teaching.
-// Models: order-0..4 hashed contexts + a word model, each giving P(bit=1); a logistic
+// Models: order-0..4 and order-6 hashed contexts + a word model, each giving P(bit=1); a logistic
 // mixer blends them (in the "stretch" domain), an APM/SSE stage refines, and a binary
 // arithmetic coder turns probabilities into bits. Encoder and decoder run the identical
 // model, so decoding reproduces the input exactly.
+// Options (for experiments; the decoder must be given the same options as the encoder):
+//   new Predictor({ models: [7 booleans, same order as MODEL_NAMES], mixer: "learned" | "average", sse: true | false })
+// Omitting opts (or any field) gives the default: all models, learned mixer, SSE on.
 "use strict";
 // Probabilities are kept as doubles. "stretch" maps p -> ln(p/(1-p)) (log-odds), "squash" is its inverse.
 // All arithmetic is deterministic IEEE-754, so encoder and decoder stay in lock-step.
@@ -16,7 +19,14 @@ const TBITS = 22, TSIZE = 1 << TBITS, TMASK = TSIZE - 1;
 const APM_B = 24;  // SSE buckets across log-odds range [-8, 8]
 
 class Predictor {
-  constructor() {
+  constructor(opts) {
+    opts = opts || {};
+    const m = opts.models || [];
+    this.on = [];                                       // indices of enabled models, in MODEL_NAMES order
+    for (let i = 0; i < N; i++) if (m[i] !== false) this.on.push(i);
+    this.enabled = MODEL_NAMES.map((_, i) => m[i] !== false);
+    this.avg = opts.mixer === "average";               // "average": squash(mean stretch), nothing learned
+    this.sse = opts.sse !== false;
     this.t = new Float32Array(TSIZE).fill(0.5);       // P(bit=1) per hashed context slot
     this.n = new Uint8Array(TSIZE);                    // observations per slot (sets adaptation rate)
     this.w = new Float64Array(N * 256).fill(0.3);      // mixer weights, one set per partial-byte state
@@ -35,14 +45,17 @@ class Predictor {
     for (let i = 0; i < N; i++) this.base[i] = this.hash(ctx[i], i + 1);
   }
   predict() {
-    const c0 = this.c0;
-    for (let i = 0; i < N; i++) {
+    const c0 = this.c0, on = this.on, K = on.length;
+    for (let k = 0; k < K; k++) {
+      const i = on[k];
       this.idx[i] = (this.base[i] ^ Math.imul(c0, 0x2F0B5A6D)) & TMASK;
       this.st[i] = stretch(clampP(this.t[this.idx[i]]));
     }
     const ws = c0 * N; let dot = 0;
-    for (let i = 0; i < N; i++) dot += this.w[ws + i] * this.st[i];
+    if (this.avg) { for (let k = 0; k < K; k++) dot += this.st[on[k]]; if (K) dot /= K; }
+    else for (let k = 0; k < K; k++) dot += this.w[ws + on[k]] * this.st[on[k]];
     this.pmix = clampP(squash(dot));
+    if (!this.sse) { this.pfinal = this.pmix; this.pr = Math.min(4095, Math.max(1, Math.round(this.pfinal * 4096))); return this.pr; }
     // SSE: re-estimate the mixed probability in the context of the previous byte
     let s = (stretch(this.pmix) + 8) / 16 * APM_B; s = Math.min(APM_B - 1e-9, Math.max(0, s));
     const lo = Math.floor(s), wt = s - lo, c1 = this.hist.length ? this.hist[this.hist.length - 1] : 0;
@@ -53,16 +66,18 @@ class Predictor {
     return this.pr;
   }
   update(bit) {
-    const err = bit - this.pmix, ws = this.c0 * N;
-    for (let i = 0; i < N; i++) this.w[ws + i] += 0.02 * err * this.st[i];          // mixer: gradient of coding cost
-    for (let i = 0; i < N; i++) {                                                     // counters: 1/n then floor rate
-      const j = this.idx[i], n = this.n[j];
+    const err = bit - this.pmix, ws = this.c0 * N, on = this.on, K = on.length;
+    if (!this.avg) for (let k = 0; k < K; k++) this.w[ws + on[k]] += 0.02 * err * this.st[on[k]];  // mixer: gradient of coding cost
+    for (let k = 0; k < K; k++) {                                                     // counters: 1/n then floor rate
+      const j = this.idx[on[k]], n = this.n[j];
       this.t[j] += (bit - this.t[j]) / (n + 1.5);
       if (n < 60) this.n[j] = n + 1;
     }
-    const a = this.apmIdx, r = 0.02;
-    this.apm[a] += (bit - this.apm[a]) * (1 - this.apmW) * r;
-    this.apm[a + 1] += (bit - this.apm[a + 1]) * this.apmW * r;
+    if (this.sse) {
+      const a = this.apmIdx, r = 0.02;
+      this.apm[a] += (bit - this.apm[a]) * (1 - this.apmW) * r;
+      this.apm[a + 1] += (bit - this.apm[a + 1]) * this.apmW * r;
+    }
     this.c0 = (this.c0 << 1) | bit;
     if (this.c0 >= 256) {
       const ch = this.c0 & 255; this.hist.push(ch); this.c0 = 1;
@@ -74,9 +89,11 @@ class Predictor {
   }
   // Probability the model assigns to bit=1 at partial-byte state c0, without changing any state.
   pAt(c0) {
-    const st = new Float64Array(N); let dot = 0;
-    for (let i = 0; i < N; i++) { st[i] = stretch(clampP(this.t[(this.base[i] ^ Math.imul(c0, 0x2F0B5A6D)) & TMASK])); dot += this.w[c0 * N + i] * st[i]; }
+    const on = this.on, K = on.length; let dot = 0;
+    for (let k = 0; k < K; k++) { const i = on[k], st = stretch(clampP(this.t[(this.base[i] ^ Math.imul(c0, 0x2F0B5A6D)) & TMASK])); dot += this.avg ? st : this.w[c0 * N + i] * st; }
+    if (this.avg && K) dot /= K;
     const pmix = clampP(squash(dot));
+    if (!this.sse) return pmix;
     let s = (stretch(pmix) + 8) / 16 * APM_B; s = Math.min(APM_B - 1e-9, Math.max(0, s));
     const lo = Math.floor(s), wt = s - lo, c1 = this.hist.length ? this.hist[this.hist.length - 1] : 0, a = c1 * (APM_B + 1) + lo;
     return clampP((pmix + 3 * (this.apm[a] * (1 - wt) + this.apm[a + 1] * wt)) / 4);
@@ -89,7 +106,8 @@ class Predictor {
   }
   inspect() {
     const ws = this.c0 * N;
-    return { models: MODEL_NAMES.map((name, i) => ({ name, p: squash(this.st[i]), w: this.w[ws + i] })), mix: this.pmix, final: this.pfinal };
+    const K = this.on.length;
+    return { models: MODEL_NAMES.map((name, i) => ({ name, on: this.enabled[i], p: this.enabled[i] ? squash(this.st[i]) : 0.5, w: !this.enabled[i] ? 0 : this.avg ? 1 / K : this.w[ws + i] })), mix: this.pmix, final: this.pfinal };
   }
 }
 
@@ -107,8 +125,9 @@ class Decoder { constructor(buf) { this.b = buf; this.i = 0; this.x1 = 0; this.x
     return bit; } }
 
 // compress: 4-byte length header + arithmetic-coded body. Optional per-byte callback gets cost in bits.
-function compress(bytes, onByte) {
-  const P = new Predictor(), E = new Encoder();
+function compress(bytes, onByte, opts) {
+  if (onByte && typeof onByte === "object") { opts = onByte; onByte = null; }
+  const P = new Predictor(opts), E = new Encoder();
   for (let i = 0; i < bytes.length; i++) {
     const c = bytes[i]; let bits = 0;
     for (let k = 7; k >= 0; k--) { const bit = (c >> k) & 1, p = P.pr; bits -= Math.log2(bit ? p / 4096 : 1 - p / 4096); E.encode(bit, p); P.update(bit); }
@@ -117,9 +136,9 @@ function compress(bytes, onByte) {
   const body = E.finish(), n = bytes.length, out = new Uint8Array(4 + body.length);
   out.set([n >>> 24, (n >>> 16) & 255, (n >>> 8) & 255, n & 255]); out.set(body, 4); return out;
 }
-function decompress(buf) {
+function decompress(buf, opts) {
   const n = ((buf[0] << 24) | (buf[1] << 16) | (buf[2] << 8) | buf[3]) >>> 0;
-  const P = new Predictor(), D = new Decoder(buf.subarray(4)), out = new Uint8Array(n);
+  const P = new Predictor(opts), D = new Decoder(buf.subarray(4)), out = new Uint8Array(n);
   for (let i = 0; i < n; i++) { let c = 0; for (let k = 0; k < 8; k++) { const bit = D.decode(P.pr); P.update(bit); c = (c << 1) | bit; } out[i] = c; }
   return out;
 }

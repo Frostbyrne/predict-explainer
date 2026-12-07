@@ -1,0 +1,152 @@
+{
+ "file": "first 1,000,000 bytes of enwik8",
+ "input_bytes": 1000000,
+ "measured": "2026-12-07",
+ "rungs": [
+  {
+   "label": "order 0 only",
+   "models": [
+    true,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false
+   ],
+   "mixer": "average",
+   "sse": false,
+   "bytes": 609554,
+   "bpc": 4.8764
+  },
+  {
+   "label": "+ order 1",
+   "models": [
+    true,
+    true,
+    false,
+    false,
+    false,
+    false,
+    false
+   ],
+   "mixer": "average",
+   "sse": false,
+   "bytes": 476361,
+   "bpc": 3.8109
+  },
+  {
+   "label": "+ order 2",
+   "models": [
+    true,
+    true,
+    true,
+    false,
+    false,
+    false,
+    false
+   ],
+   "mixer": "average",
+   "sse": false,
+   "bytes": 393473,
+   "bpc": 3.1478
+  },
+  {
+   "label": "+ order 3",
+   "models": [
+    true,
+    true,
+    true,
+    true,
+    false,
+    false,
+    false
+   ],
+   "mixer": "average",
+   "sse": false,
+   "bytes": 339124,
+   "bpc": 2.713
+  },
+  {
+   "label": "+ order 4",
+   "models": [
+    true,
+    true,
+    true,
+    true,
+    true,
+    false,
+    false
+   ],
+   "mixer": "average",
+   "sse": false,
+   "bytes": 312604,
+   "bpc": 2.5008
+  },
+  {
+   "label": "+ order 6",
+   "models": [
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    false
+   ],
+   "mixer": "average",
+   "sse": false,
+   "bytes": 314319,
+   "bpc": 2.5146
+  },
+  {
+   "label": "+ word",
+   "models": [
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "mixer": "average",
+   "sse": false,
+   "bytes": 306249,
+   "bpc": 2.45
+  },
+  {
+   "label": "learned mixer",
+   "models": [
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "mixer": "learned",
+   "sse": false,
+   "bytes": 265433,
+   "bpc": 2.1235
+  },
+  {
+   "label": "+ SSE (full default)",
+   "models": [
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "mixer": "learned",
+   "sse": true,
+   "bytes": 264366,
+   "bpc": 2.1149
+  }
+ ],
+ "default_bytes": 264366
+}

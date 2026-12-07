@@ -94,11 +94,21 @@ body.embed .wrap > :not(.instrument):not(.embedfoot) { display: none; }
 body.embed .wrap { padding-block: 12px; gap: 10px; }
 .embedfoot { display: none; font-size: 13px; color: var(--muted); }
 body.embed .embedfoot { display: block; }
+.sitenav { display: flex; flex-wrap: wrap; gap: 6px 18px; font: 500 14px var(--body); }
+.sitenav a { color: var(--muted); text-decoration: none; }
+.sitenav a:hover, .sitenav a[aria-current] { color: var(--accent); }
+body.embed .sitenav { display: none; }
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; }
+.card { display: grid; gap: 6px; padding: 16px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); color: var(--ink); text-decoration: none; }
+.card:hover { border-color: var(--accent); }
+.card b { font-family: var(--display); font-size: 1.1rem; }
+.card span { font-size: 14px; color: var(--muted); }
 footer { color: var(--muted); font-size: 14px; border-top: 1px solid var(--line); padding-top: 20px; }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 </style>
 
 <div class="wrap">
+  <nav class="sitenav" aria-label="Site"><a href="./index.html" aria-current="page">Explainer</a><a href="./lab.html">Build a compressor</a><a href="./arith.html">Arithmetic coding</a><a href="./guess.html">Guessing game</a><a href="./lessons.html">For teachers</a></nav>
   <header class="col">
     <div class="eyebrow">An interactive explainer</div>
     <h1>Prediction is compression</h1>
@@ -169,7 +179,7 @@ footer { color: var(--muted); font-size: 14px; border-top: 1px solid var(--line)
   <section class="col">
     <div class="eyebrow">Step 3 of 3 · Combining opinions</div>
     <h2>Mixing, then a second opinion</h2>
-    <p>The models often disagree. A <b>mixer</b> combines them by adding up their opinions as log-odds, each multiplied by a weight. After every bit it nudges each weight in the direction that would have lowered the cost. Models that have been right recently get more say. This is a one-layer neural network trained online, one bit at a time, by the same gradient descent used everywhere in machine learning. Separate weight sets are kept for each bit position, so the mixer learns, for example, which models to trust early in a byte and which later.</p>
+    <p>The models often disagree. A <b>mixer</b> combines them by adding up their opinions as log-odds, each multiplied by a weight. After every bit it nudges each weight in the direction that would have lowered the cost. Models that have been right recently get more say. This is a one-layer neural network trained online, one bit at a time, by the same gradient descent used everywhere in machine learning. A separate weight set is kept for every partial byte, meaning each pattern of bits seen so far in the current byte (255 in all). So the mixer learns, for example, which models to trust at the start of a byte and which once a few bits are known.</p>
     <p>Finally, an <b>SSE stage</b> (secondary symbol estimation) asks: when the mixer says 80%, how often is it actually right after this previous byte? It corrects systematic over- and under-confidence. The inspector shows every model's probability for the selected character, plus the mixed and final values.</p>
   </section>
 
@@ -197,6 +207,17 @@ footer { color: var(--muted); font-size: 14px; border-top: 1px solid var(--line)
     <p><b>Repetition.</b> Load the repetitive example. The first copy is expensive and the copies after it are nearly free, because the order-6 and word models recognise them.</p>
     <p><b>Random letters.</b> No model can predict them. As the sample grows, the cost approaches log₂ 26 ≈ 4.7 bits per letter, the true information content of a random letter, and no compressor can beat that. Short samples cost a little more while the model learns that there is nothing to learn.</p>
     <p><b>Your own writing.</b> Paste an email or some code. Names and numbers glow bright because they are genuine information. Common words and syntax fade, because the model saw them coming.</p>
+  </section>
+
+  <section>
+    <div class="eyebrow">Go further</div>
+    <h2 style="margin-bottom:16px">Hands-on widgets</h2>
+    <div class="cards">
+      <a class="card" href="./lab.html"><b>Build a compressor</b><span>Switch models, mixing and SSE on and off and watch the bits per character change, with measured results on 1 MB of Wikipedia.</span></a>
+      <a class="card" href="./arith.html"><b>Arithmetic coding, step by step</b><span>Watch a message shrink an interval to a single binary fraction, then decode it back exactly.</span></a>
+      <a class="card" href="./guess.html"><b>Shannon's guessing game</b><span>Guess the next letter like the subjects in Shannon's 1951 experiment, measure your own entropy, then race the machine.</span></a>
+      <a class="card" href="./lessons.html"><b>For teachers</b><span>Three ready-to-teach lesson plans with worksheets, answer keys and embed codes.</span></a>
+    </div>
   </section>
 
   <footer class="col">

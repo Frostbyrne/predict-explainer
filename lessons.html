@@ -1,0 +1,663 @@
+<title>For Teachers</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="Three ready-to-teach 45-minute lesson plans on information, arithmetic coding and context-mixing compression, with worksheets, answer keys, embed snippets, a glossary and common misconceptions.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root {
+  --bg: #f4f6f8; --surface: #ffffff; --ink: #142033; --muted: #56627a; --line: #d9dfe8;
+  --accent: #2346d8; --heat: 232, 89, 12; --good: #12805c; --code-bg: #eaeef4;
+  --display: "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --body: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0e1420; --surface: #151d2c; --ink: #e6ebf3; --muted: #9aa6bc; --line: #26324a;
+  --accent: #7d97ff; --heat: 255, 132, 64; --good: #4fd1a1; --code-bg: #1b2538; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #0e1420; --surface: #151d2c; --ink: #e6ebf3; --muted: #9aa6bc; --line: #26324a;
+  --accent: #7d97ff; --heat: 255, 132, 64; --good: #4fd1a1; --code-bg: #1b2538; color-scheme: dark }
+body { background: var(--bg); color: var(--ink); font: 400 17px/1.6 var(--body);
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.wrap { max-width: 1080px; margin: 0 auto; padding-block: 24px 80px; display: grid; gap: 48px; }
+.wrap > * { min-width: 0; }
+.col { max-width: 72ch; }
+h1, h2, h3 { font-family: var(--display); font-weight: 700; line-height: 1.12; text-wrap: balance; margin: 0; }
+h1 { font-size: clamp(2.1rem, 6vw, 3.6rem); letter-spacing: -0.02em; }
+h2 { font-size: clamp(1.5rem, 3vw, 2rem); margin-bottom: 12px; }
+h3 { font-size: 1.15rem; font-weight: 700; margin: 26px 0 10px; }
+p { margin: 0 0 14px; }
+ul, ol { margin: 0 0 14px; padding-left: 1.4em; }
+li { margin-bottom: 6px; }
+.lede { font-size: 1.2rem; color: var(--muted); max-width: 60ch; margin-top: 16px; }
+.eyebrow { font: 500 12px/1 var(--mono); letter-spacing: 0.12em; text-transform: uppercase; color: var(--accent); margin-bottom: 14px; }
+code, .mono { font-family: var(--mono); font-size: 0.92em; }
+code { background: var(--code-bg); padding: 1px 5px; border-radius: 4px; }
+a { color: var(--accent); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.small { font-size: 14px; color: var(--muted); }
+
+nav.top { font-size: 14px; display: flex; flex-wrap: wrap; gap: 4px 16px; padding-bottom: 12px; border-bottom: 1px solid var(--line); }
+nav.top a { text-decoration: none; }
+nav.top a:hover { text-decoration: underline; }
+nav.top a[aria-current="page"] { color: var(--ink); font-weight: 600; }
+
+.glance { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px 20px; margin-top: 22px; }
+.glance div { border-top: 2px solid var(--line); padding-top: 8px; font-size: 15px; }
+.glance b { display: block; font: 500 12px var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); margin-bottom: 2px; }
+.toc { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+.toc a { font-size: 14px; border: 1px solid var(--line); border-radius: 999px; padding: 4px 12px; text-decoration: none; background: var(--surface); }
+
+/* calculator instrument */
+.instrument { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 20px; display: grid; gap: 16px; }
+.instrument h2 { margin: 0; }
+.calc-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px; }
+@media (max-width: 820px) { .calc-grid { grid-template-columns: minmax(0, 1fr); } }
+.calc-grid > div { display: grid; gap: 10px; align-content: start; min-width: 0; }
+label.lab { font-weight: 600; font-size: 15px; }
+input[type="text"] { width: 100%; box-sizing: border-box; font: 16px/1.4 var(--mono); color: var(--ink); background: var(--bg);
+  border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; }
+input[type="text"][aria-invalid="true"] { border-color: rgb(var(--heat)); }
+.controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+button { font: 500 14px var(--body); color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 999px; padding: 6px 14px; cursor: pointer; }
+button:hover { border-color: var(--accent); }
+.big { font: 600 2rem/1.1 var(--mono); font-variant-numeric: tabular-nums; }
+.out { display: grid; gap: 6px; }
+.meter { height: 12px; background: var(--code-bg); border-radius: 3px; overflow: hidden; }
+.meter div { height: 100%; width: 0; background: rgb(var(--heat)); transition: width 0.25s ease; }
+.scale { display: flex; justify-content: space-between; font: 12px var(--mono); color: var(--muted); }
+.err { color: rgb(var(--heat)); font-size: 14px; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; font: 13px var(--mono); }
+.chips span { background: var(--code-bg); border-radius: 4px; padding: 2px 6px; }
+.frac { font-family: var(--mono); overflow-wrap: anywhere; }
+
+/* lessons */
+.lesson { border-top: 3px solid var(--accent); padding-top: 22px; }
+.lesson .meta { font: 13px var(--mono); color: var(--muted); margin: 8px 0 18px; }
+.steps { list-style: none; padding: 0; display: grid; gap: 0; border-top: 1px solid var(--line); }
+.steps li { display: grid; grid-template-columns: 92px minmax(0, 1fr); gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--line); margin: 0; }
+.steps .t { font: 500 13px/1.7 var(--mono); color: var(--accent); font-variant-numeric: tabular-nums; }
+@media (max-width: 480px) { .steps li { grid-template-columns: minmax(0, 1fr); gap: 2px; } }
+.ws { counter-reset: q; list-style: none; padding: 0; }
+.ws > li { counter-increment: q; position: relative; padding-left: 2.2em; margin-bottom: 12px; }
+.ws > li::before { content: counter(q) "."; position: absolute; left: 0; font: 600 15px/1.6 var(--mono); color: var(--accent); }
+.ws ol { list-style: lower-alpha; margin-top: 4px; }
+details.key { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 0 16px; margin: 10px 0 14px; }
+details.key > summary { cursor: pointer; font-weight: 600; padding: 12px 0; }
+details.key[open] > summary { border-bottom: 1px solid var(--line); margin-bottom: 12px; }
+details.key .ws > li::before { color: var(--good); }
+.work { font-family: var(--mono); font-size: 0.9em; }
+.box { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 14px 18px; margin: 10px 0 16px; }
+.box > :last-child { margin-bottom: 0; }
+table { border-collapse: collapse; width: 100%; font-size: 15px; }
+.tablebox { overflow-x: auto; }
+th, td { text-align: left; padding: 6px 10px; border-bottom: 1px solid var(--line); }
+td.n, th.n { text-align: right; font-family: var(--mono); font-variant-numeric: tabular-nums; }
+.keybar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-size: 15px; }
+.keybar input { width: 18px; height: 18px; accent-color: var(--accent); }
+
+/* embed snippets */
+.snip { display: grid; gap: 6px; margin-bottom: 18px; }
+.snip-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; }
+pre { margin: 0; background: var(--code-bg); border-radius: 8px; padding: 10px 12px; font: 13px/1.5 var(--mono); white-space: pre-wrap; overflow-wrap: anywhere; word-break: break-all; }
+.copied { font-size: 13px; color: var(--good); min-height: 1.2em; }
+
+dl.gloss { display: grid; grid-template-columns: minmax(0, 12em) minmax(0, 1fr); gap: 8px 18px; margin: 0; }
+dl.gloss dt { font-weight: 600; }
+dl.gloss dd { margin: 0; }
+@media (max-width: 560px) { dl.gloss { grid-template-columns: minmax(0, 1fr); gap: 2px; } dl.gloss dd { margin-bottom: 10px; } }
+.mis h3 { margin-top: 20px; }
+
+body.embed .wrap > :not(.instrument):not(.embedfoot) { display: none; }
+body.embed .wrap { padding-block: 12px; gap: 10px; }
+.embedfoot { display: none; font-size: 13px; color: var(--muted); }
+body.embed .embedfoot { display: block; }
+footer { color: var(--muted); font-size: 14px; border-top: 1px solid var(--line); padding-top: 20px; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; scroll-behavior: auto !important; } }
+
+@media print {
+  :root, :root[data-theme="dark"], :root:not([data-theme="light"]) {
+    --bg: #fff; --surface: #fff; --ink: #000; --muted: #333; --line: #bbb; --accent: #000; --good: #000; --code-bg: #f0f0f0; color-scheme: light; }
+  body { font-size: 11.5pt; line-height: 1.45; padding: 0; }
+  .wrap { padding: 0; gap: 18px; max-width: none; }
+  .col { max-width: none; }
+  nav.top, .toc, .instrument, .keybar, .snip button, .copied, .noprint, .embedfoot { display: none !important; }
+  .lesson { break-before: page; border-top: 0; padding-top: 0; }
+  h2, h3 { break-after: avoid; }
+  .steps li, .ws > li, .box, details.key, dl.gloss > * { break-inside: avoid; }
+  details.key { border: 1px solid #999; }
+  details.key > summary { list-style: none; }
+  a { color: #000; text-decoration: none; }
+  a.u::after { content: " (" attr(href) ")"; font-size: 9pt; }
+}
+</style>
+
+<div class="wrap">
+  <nav class="top" aria-label="Pages in this project">
+    <a href="./index.html">Explainer</a>
+    <a href="./lab.html">Build a compressor</a>
+    <a href="./arith.html">Arithmetic coding</a>
+    <a href="./guess.html">Guessing game</a>
+    <a href="./lessons.html" aria-current="page">For teachers</a>
+  </nav>
+
+  <header class="col">
+    <div class="eyebrow">For teachers</div>
+    <h1>Teaching prediction as compression</h1>
+    <p class="lede">Three ready-to-teach lessons, about 45 minutes each. Students go from "how surprising was that letter?" to how a compressor turns guesses into bits, and why the same idea is used to train language models.</p>
+    <div class="glance">
+      <div><b>Audience</b>Upper high school, or intro university CS</div>
+      <div><b>Prerequisites</b>Fractions, powers of 2, basic probability. Logarithms help but can be taught on the spot.</div>
+      <div><b>Equipment</b>A projector. Student laptops or tablets are helpful but optional. Each lesson has an unplugged fallback.</div>
+      <div><b>Cost and privacy</b>Free and MIT licensed. Everything runs in the browser, and nothing students type is sent anywhere.</div>
+    </div>
+    <div class="toc" role="navigation" aria-label="On this page">
+      <a href="#calc">Surprise calculator</a>
+      <a href="#l1">Lesson 1: Surprise</a>
+      <a href="#l2">Lesson 2: Arithmetic coding</a>
+      <a href="#l3">Lesson 3: Models and AI</a>
+      <a href="#embeds">Embed snippets</a>
+      <a href="#mis">Misconceptions</a>
+      <a href="#gloss">Glossary</a>
+    </div>
+  </header>
+
+  <section class="instrument" id="calc" aria-labelledby="calc-h">
+    <h2 id="calc-h">Surprise calculator</h2>
+    <p class="small" style="margin:0">For checking worksheet answers. Type a probability as a fraction (<code>1/8</code>), a decimal (<code>0.125</code>) or a percentage (<code>12.5%</code>). <span style="white-space:nowrap">Cost = −log₂ p bits.</span></p>
+    <div class="calc-grid">
+      <div>
+        <label class="lab" for="pin">Probability of one event</label>
+        <input type="text" id="pin" value="1/8" inputmode="decimal" autocomplete="off" spellcheck="false" aria-describedby="perr">
+        <div class="controls" role="group" aria-label="Example probabilities">
+          <button type="button" data-p="1/2">1/2</button><button type="button" data-p="1/8">1/8</button><button type="button" data-p="1/26">1/26</button><button type="button" data-p="0.9">0.9</button><button type="button" data-p="0.99">0.99</button><button type="button" data-p="1/1024">1/1024</button>
+        </div>
+        <div class="out" id="pout" aria-live="polite">
+          <div class="big" id="pbits">3 bits</div>
+          <div id="pdesc" class="small"></div>
+        </div>
+        <div class="meter" aria-hidden="true"><div id="pbar"></div></div>
+        <div class="scale" aria-hidden="true"><span>0</span><span>8</span><span>16 bits</span></div>
+        <div class="err" id="perr"></div>
+      </div>
+      <div>
+        <label class="lab" for="min">A whole message: the probability of each symbol, separated by commas</label>
+        <input type="text" id="min" value="1/4, 1/2, 1/4" autocomplete="off" spellcheck="false" aria-describedby="merr">
+        <div class="out" id="mout" aria-live="polite">
+          <div class="big" id="mbits">5 bits</div>
+          <div class="small">Interval width (the product of the probabilities): <span class="frac" id="mwidth"></span></div>
+          <div class="chips" id="mchips"></div>
+        </div>
+        <div class="err" id="merr"></div>
+        <p class="small" style="margin:0">Costs add up because probabilities multiply: −log₂(p₁·p₂·p₃) = −log₂ p₁ − log₂ p₂ − log₂ p₃. This is the arithmetic-coding fact used in Lesson 2.</p>
+      </div>
+    </div>
+  </section>
+  <p class="embedfoot">From <a href="https://frostbyrne.github.io/predict-explainer/" target="_blank" rel="noopener">Prediction is compression</a>, an interactive explainer (MIT licensed).</p>
+
+  <section class="col">
+    <div class="eyebrow">How to use this guide</div>
+    <h2>The big idea in one sentence</h2>
+    <p>If a model gives the thing that actually happens probability <i>p</i>, the best possible code for it costs −log₂ <i>p</i> bits. So the better you predict, the fewer bits you need. Each lesson approaches this sentence from a different side:</p>
+    <ol>
+      <li><b>Information and surprise.</b> Measure surprise in bits with a guessing game.</li>
+      <li><b>From probabilities to bits.</b> See how arithmetic coding achieves those costs exactly.</li>
+      <li><b>Models, mixing and AI.</b> Where the probabilities come from, and why "predict the next symbol" is also how language models are trained.</li>
+    </ol>
+    <p>The lessons build on each other but each can be taught on its own. Answer keys are folded away under each worksheet.</p>
+    <div class="keybar noprint">
+      <input type="checkbox" id="showkeys"><label for="showkeys">Open all answer keys</label>
+    </div>
+    <p class="small">Printing: answer keys print only when they are open. Close them all to print a student copy, or open them all to print a teacher copy. Each lesson starts on a new page.</p>
+  </section>
+
+  <!-- ===================== LESSON 1 ===================== -->
+  <article class="col lesson" id="l1" aria-labelledby="l1-h">
+    <div class="eyebrow">Lesson 1 of 3 · about 45 minutes</div>
+    <h2 id="l1-h">Information and surprise</h2>
+    <p class="meta">Tools: <a class="u" href="./guess.html">Guessing game</a> · surprise calculator above</p>
+
+    <h3>Learning objectives</h3>
+    <p>By the end of the lesson students can:</p>
+    <ul>
+      <li>explain why an unlikely event carries more information than a likely one;</li>
+      <li>calculate the cost −log₂ <i>p</i> in bits for simple probabilities, such as 1/8 → 3 bits;</li>
+      <li>explain why English text needs far fewer than 8 bits per character, using evidence from a guessing game.</li>
+    </ul>
+
+    <h3>Materials</h3>
+    <ul>
+      <li>The <a href="./guess.html">guessing game</a> page, projected or on student devices.</li>
+      <li>Unplugged fallback: paper slips with a hidden sentence of 30 to 40 characters for each pair.</li>
+      <li>The worksheet below, one per student. A calculator with a log button helps for non-powers of 2.</li>
+    </ul>
+
+    <h3>Lesson steps</h3>
+    <ol class="steps">
+      <li><span class="t">0–5 min</span><div><b>Hook: twenty questions.</b> "I am thinking of a whole number from 1 to 64. How many yes/no questions do you need?" Let the class play once. Halving every time takes exactly 6 questions, because 2⁶ = 64. Each perfect yes/no answer is worth 1 bit.</div></li>
+      <li><span class="t">5–15 min</span><div><b>Guessing game.</b> In pairs, one student guesses a hidden sentence one character at a time (letters and spaces). After each guess the partner says only "yes" or "no". Record how many guesses each character took. With devices, use the <a href="./guess.html">guessing game</a> page instead. Ask: which characters took one guess? Which took many?</div></li>
+      <li><span class="t">15–25 min</span><div><b>Define cost.</b> Write <code>cost = −log₂ p</code> on the board. Build the table below together. Point out the pattern: halve the probability and the cost rises by one bit. Note that a certain event (p = 1) costs 0 bits and an "impossible" event (p = 0) would cost infinitely many.</div></li>
+      <li><span class="t">25–37 min</span><div><b>Worksheet</b>, questions 1 to 6, individually or in pairs. Circulate. Students with devices can check answers with the calculator.</div></li>
+      <li><span class="t">37–43 min</span><div><b>Discussion</b> using the prompts below.</div></li>
+      <li><span class="t">43–45 min</span><div><b>Exit ticket:</b> "A weather app says there is a 1 in 4 chance of rain. It rains. How many bits of surprise is that?" (Answer: 2 bits.)</div></li>
+    </ol>
+
+    <div class="box">
+      <div class="tablebox"><table>
+        <caption class="small" style="text-align:left;caption-side:top;padding-bottom:6px">Reference: cost of an event with probability p</caption>
+        <thead><tr><th>Probability p</th><th class="n">Cost −log₂ p (bits)</th></tr></thead>
+        <tbody>
+          <tr><td>1 (certain)</td><td class="n">0</td></tr>
+          <tr><td>0.99</td><td class="n">0.0145</td></tr>
+          <tr><td>0.9</td><td class="n">0.152</td></tr>
+          <tr><td>1/2</td><td class="n">1</td></tr>
+          <tr><td>1/4</td><td class="n">2</td></tr>
+          <tr><td>1/8</td><td class="n">3</td></tr>
+          <tr><td>1/26 (a random letter)</td><td class="n">4.700</td></tr>
+          <tr><td>1/256 (a random byte)</td><td class="n">8</td></tr>
+          <tr><td>1/1024</td><td class="n">10</td></tr>
+        </tbody>
+      </table></div>
+    </div>
+
+    <h3>Student worksheet</h3>
+    <ol class="ws">
+      <li>Give the cost in bits of an event with probability
+        <ol><li>1/2</li><li>1/4</li><li>1/8</li><li>1/1024</li></ol></li>
+      <li>Use a calculator to find the cost of an event with probability 0.9, then 0.01. Which is more informative when it happens, and why?</li>
+      <li>How many bits of information are in: (a) 10 flips of a fair coin; (b) one roll of a fair six-sided die; (c) one letter picked uniformly at random from 26?</li>
+      <li>A town's weather is sunny with probability 1/2, cloudy 1/4, rain 1/8 and snow 1/8.
+        <ol><li>What does each kind of day cost in bits?</li><li>What is the average cost per day? (Weight each cost by its probability. This average is called the <i>entropy</i>.)</li><li>A week goes: sunny, sunny, rain, cloudy, sunny, snow, sunny. What is its total cost? How does that compare with a fixed 2-bit code for each day?</li></ol></li>
+      <li>In a 32-character sentence, 16 characters were guessed on the first try, 8 on the second, 4 on the third and 4 on the fourth.
+        <ol><li>Treat the fraction of characters needing each number of guesses as a probability. Find the average cost in bits per character.</li><li>Compare with log₂ 27 ≈ 4.75 bits, the cost of a character if all 26 letters and the space were equally likely.</li></ol></li>
+      <li>Why does the letter "u" after "q" cost almost nothing in English? Give another example of a character that is nearly free in context.</li>
+    </ol>
+
+    <details class="key">
+      <summary>Answer key, Lesson 1</summary>
+      <ol class="ws">
+        <li>(a) 1 bit (b) 2 bits (c) 3 bits, because 1/8 = 2⁻³ (d) 10 bits, because 1024 = 2¹⁰.</li>
+        <li><span class="work">−log₂ 0.9 ≈ 0.152 bits; −log₂ 0.01 ≈ 6.644 bits.</span> The 0.01 event is more informative: it was unexpected, so learning it happened tells you much more.</li>
+        <li>(a) 10 × 1 = 10 bits. (b) log₂ 6 ≈ 2.585 bits. (c) log₂ 26 ≈ 4.700 bits.</li>
+        <li>(a) Sunny 1, cloudy 2, rain 3, snow 3 bits.
+          (b) <span class="work">½·1 + ¼·2 + ⅛·3 + ⅛·3 = 0.5 + 0.5 + 0.375 + 0.375 = 1.75 bits</span> per day.
+          (c) <span class="work">1 + 1 + 3 + 2 + 1 + 3 + 1 = 12 bits</span>, against 7 × 2 = 14 bits for the fixed code. A code that gives short codewords to likely days wins on average.</li>
+        <li>(a) The fractions are 16/32 = 1/2, 8/32 = 1/4, 4/32 = 1/8 and 1/8, the same as question 4, so the average is 1.75 bits per character. (b) That is about 37% of 4.75 bits: 1.75 × 32 = 56 bits for the sentence instead of 4.75 × 32 = 152 bits. This is Shannon's 1951 method in miniature. A predictor identical to the guesser could rebuild the sentence from the guess counts alone, so the counts carry all the information in the text. A 32-character sample is far too small for a reliable estimate, so treat the number as rough.</li>
+        <li>In English, "q" is almost always followed by "u", so <i>p</i> is close to 1 and −log₂ <i>p</i> is close to 0. Other examples: the space after "the", the "e" after "th" at the start of many words, the end of a long word once its start is known ("informat" → "ion"), a closing quotation mark or bracket.</li>
+      </ol>
+    </details>
+
+    <h3>Discussion prompts</h3>
+    <ul>
+      <li>Shannon's information measures surprise, not meaning or importance. Is "your exam is cancelled" more informative than "the sun rose today"? In which sense?</li>
+      <li>Your guess counts depended on who was guessing. Is "the information in a sentence" a property of the sentence, or of the sentence plus the reader's model?</li>
+      <li>Why must an event with probability 0 never happen to a compressor? What would its cost be?</li>
+    </ul>
+
+    <h3>Extension ideas</h3>
+    <ul>
+      <li>Read the opening of Shannon's 1951 paper "Prediction and Entropy of Printed English". With up to 100 letters of context, he estimated that English carries roughly 0.6 to 1.3 bits per letter.</li>
+      <li>Repeat the guessing game with a passage from a textbook, a text message and a list of random letters. Rank them by average guesses.</li>
+      <li>Prove that for <i>n</i> equally likely outcomes the entropy is log₂ <i>n</i>, and that any unequal distribution over <i>n</i> outcomes has less.</li>
+    </ul>
+  </article>
+
+  <!-- ===================== LESSON 2 ===================== -->
+  <article class="col lesson" id="l2" aria-labelledby="l2-h">
+    <div class="eyebrow">Lesson 2 of 3 · about 45 minutes</div>
+    <h2 id="l2-h">From probabilities to bits: arithmetic coding</h2>
+    <p class="meta">Tools: <a class="u" href="./arith.html">Arithmetic coding</a> · surprise calculator above</p>
+
+    <h3>Learning objectives</h3>
+    <p>By the end of the lesson students can:</p>
+    <ul>
+      <li>encode a short message as a sub-interval of [0, 1) by repeatedly splitting intervals in proportion to probabilities;</li>
+      <li>explain why the final interval's width equals the product of the symbol probabilities, so its cost in bits is the sum of the symbols' costs;</li>
+      <li>decode a binary fraction back into a message, given the same model;</li>
+      <li>explain why arithmetic coding can spend less than 1 bit on a very likely symbol, which a code with a whole number of bits per symbol cannot.</li>
+    </ul>
+
+    <h3>Materials</h3>
+    <ul>
+      <li>The <a href="./arith.html">arithmetic coding</a> page, projected, for stepping through encoding and decoding with exact fractions.</li>
+      <li>Unplugged fallback: a long paper strip or a 32 cm line on the board, marked 0 to 1, with a ruler.</li>
+      <li>The worksheet below. Optional: the <a href="./index.html">explainer</a>, whose inspector shows the eight interval splits for each character of real text.</li>
+    </ul>
+
+    <h3>Lesson steps</h3>
+    <ol class="steps">
+      <li><span class="t">0–5 min</span><div><b>Recall.</b> "Last lesson, a 1/8 event cost 3 bits. But a computer stores whole bits. How can a 0.152-bit event be stored?" Collect ideas. Most students will suggest giving each symbol its own codeword, which can never cost less than 1 bit per symbol.</div></li>
+      <li><span class="t">5–15 min</span><div><b>Worked example on the board.</b> Use the model A = 1/2, B = 1/4, C = 1/4, with A taking the left part of every interval, then B, then C. Encode "BAC" step by step (see the box below). Then step through a real word on the <a href="./arith.html">arithmetic coding</a> page. It follows the same procedure with 27 symbols (a–z and space), using either an adaptive model that learns letter counts as it goes or fixed English letter frequencies.</div></li>
+      <li><span class="t">15–22 min</span><div><b>Decode it back.</b> Take the code 10011, read it as the binary fraction 0.10011 = 19/32, and decode: find which part it falls in, write that symbol, zoom into that part, repeat. Stress that the decoder needs the same model and the message length (or an end-of-message symbol).</div></li>
+      <li><span class="t">22–35 min</span><div><b>Worksheet</b>, questions 1 to 5.</div></li>
+      <li><span class="t">35–42 min</span><div><b>Discussion.</b> Connect to the explainer: its compressor predicts one bit at a time and splits the interval eight times per character. Show a well-predicted character in the inspector, where the splits keep large parts and the total is a fraction of a bit.</div></li>
+      <li><span class="t">42–45 min</span><div><b>Exit ticket:</b> "A message's final interval has width 1/64. About how many bits does the code need?" (Answer: 6 bits.)</div></li>
+    </ol>
+
+    <div class="box">
+      <p><b>Worked example: encoding "BAC"</b> with A = [0, ½), B = [½, ¾), C = [¾, 1) inside each interval.</p>
+      <div class="tablebox"><table>
+        <thead><tr><th>Step</th><th>Interval</th><th class="n">Width</th><th class="n">Bits so far</th></tr></thead>
+        <tbody>
+          <tr><td>start</td><td class="mono">[0, 1)</td><td class="n">1</td><td class="n">0</td></tr>
+          <tr><td>B</td><td class="mono">[1/2, 3/4)</td><td class="n">1/4</td><td class="n">2</td></tr>
+          <tr><td>A</td><td class="mono">[1/2, 5/8)</td><td class="n">1/8</td><td class="n">3</td></tr>
+          <tr><td>C</td><td class="mono">[19/32, 20/32)</td><td class="n">1/32</td><td class="n">5</td></tr>
+        </tbody>
+      </table></div>
+      <p style="margin-top:12px">For the last step the low end is ½ + ¾ × ⅛ = 19/32. In binary, 19/32 = 0.10011, and every number starting 0.10011… lies inside [19/32, 20/32). So the 5 bits <code>10011</code> identify the message, matching the 2 + 1 + 2 = 5 bits of the symbol costs.</p>
+    </div>
+
+    <h3>Student worksheet</h3>
+    <p class="small">Use the model A = 1/2, B = 1/4, C = 1/4 (A on the left, then B, then C) unless a question says otherwise.</p>
+    <ol class="ws">
+      <li>Encode "AAB". Give the interval after each symbol and the final width. How many bits is that?</li>
+      <li>Decode the 3-symbol message whose code is the binary fraction 0.0111. (Hint: first write it as a fraction.)</li>
+      <li>Now use a model with A = 2/3 and B = 1/3 (A on the left).
+        <ol><li>Find the final interval for "AAB" and its width.</li><li>How many bits of information is that?</li><li>Find the shortest binary fraction inside the interval, assuming the decoder knows the length is 3 and treats missing bits as 0.</li></ol></li>
+      <li>A source produces A with probability 0.99 and B with probability 0.01. A message is 100 A's in a row.
+        <ol><li>What does it cost with arithmetic coding, using this model?</li><li>Why must any code that gives every symbol its own whole-bit codeword (such as a Huffman code) spend at least 100 bits?</li></ol></li>
+      <li>Why does the decoder need exactly the same model as the encoder? What would happen if the decoder thought A, B and C each had probability 1/3?</li>
+    </ol>
+
+    <details class="key">
+      <summary>Answer key, Lesson 2</summary>
+      <ol class="ws">
+        <li><span class="work">A → [0, 1/2); A → [0, 1/4); B → [1/8, 3/16).</span> For the last step, B is the part from ½ to ¾ of [0, ¼), so it runs from ¼ × ½ = 1/8 to ¼ × ¾ = 3/16. Width = 1/2 × 1/2 × 1/4 = 1/16, so 4 bits (1 + 1 + 2). Code: 1/8 = 0.0010 in binary, so <code>0010</code>.</li>
+        <li><span class="work">0.0111₂ = 7/16 = 0.4375.</span> It lies in [0, ½), so the first symbol is A. Zoom: 0.4375 ÷ ½ = 0.875, which lies in [¾, 1), so C. Zoom: (0.875 − 0.75) ÷ ¼ = 0.5, which lies in [½, ¾), so B. The message is <b>ACB</b>. Check: ACB's interval is [7/16, 15/32), and 7/16 is its low end.</li>
+        <li>(a) <span class="work">A → [0, 2/3); A → [0, 4/9); B → [8/27, 12/27) = [8/27, 4/9).</span> Width = 2/3 × 2/3 × 1/3 = 4/27 ≈ 0.148.
+          (b) <span class="work">−log₂(4/27) = log₂ 6.75 ≈ 2.755 bits.</span>
+          (c) The interval is about [0.296, 0.444). Two bits give only 0.25 or 0.5, both outside. Three bits give <code>011</code> = 0.375, which is inside. So 3 bits, close to the 2.755-bit ideal. (Without the zero-padding rule you would need a prefix that pins down the interval for any continuation. That takes 4 bits here, <code>0101</code>, which covers [5/16, 3/8).)</li>
+        <li>(a) <span class="work">100 × (−log₂ 0.99) = 100 × 0.0145 ≈ 1.45 bits</span>, plus at most about 2 bits of end-of-message overhead for the whole message. (b) Each codeword is at least 1 bit long, so 100 symbols cost at least 100 bits. Arithmetic coding avoids this because it never assigns bits to individual symbols, only to the whole message's interval.</li>
+        <li>The decoder rebuilds the message by repeating the encoder's interval splits. With a different model it splits in different places, so it reads off the wrong symbols, and after the first error everything after it is wrong too. Example: reading the code for "BAC", 19/32 ≈ 0.594, with thirds, the decoder gets B (correct, by luck), then zooms to (19/32 − 1/3) × 3 = 25/32 ≈ 0.781 and reads C instead of A, then 11/32 ≈ 0.344 gives B. It outputs "BCB". This is why real compressors run the identical model in the encoder and decoder.</li>
+      </ol>
+    </details>
+
+    <h3>Discussion prompts</h3>
+    <ul>
+      <li>The code is a single number. Where did the "letters" go? What exactly does the decoder need to know in advance?</li>
+      <li>Arithmetic coding is close to optimal for whatever model it is given. So what decides how good a compressor is?</li>
+      <li>Exact fractions get very long very fast. How might a real program avoid needing infinite precision? (Real coders use fixed-size integers and output the leading bits as soon as they are settled.)</li>
+    </ul>
+
+    <h3>Extension ideas</h3>
+    <ul>
+      <li>Build a Huffman code for the weather example in Lesson 1 (sunny 0, cloudy 10, rain 110, snow 111) and show it matches arithmetic coding exactly there, because every probability is a power of ½.</li>
+      <li>On the <a href="./arith.html">arithmetic coding</a> page, encode the same short message with both models and explain which one spends fewer bits, and why.</li>
+      <li>Program a tiny encoder and decoder with exact fractions in Python (<code>fractions.Fraction</code>) and test it on the worksheet messages.</li>
+      <li>Read the <code>Encoder</code> class in the explainer's source. It is a 32-bit binary arithmetic coder in a handful of lines.</li>
+    </ul>
+  </article>
+
+  <!-- ===================== LESSON 3 ===================== -->
+  <article class="col lesson" id="l3" aria-labelledby="l3-h">
+    <div class="eyebrow">Lesson 3 of 3 · about 45 minutes</div>
+    <h2 id="l3-h">Models, mixing, and why compression relates to AI</h2>
+    <p class="meta">Tools: <a class="u" href="./lab.html">Build a compressor</a> · <a class="u" href="./index.html">Explainer</a></p>
+
+    <h3>Learning objectives</h3>
+    <p>By the end of the lesson students can:</p>
+    <ul>
+      <li>describe an order-<i>n</i> context model and explain the trade-off between short contexts (lots of data, little specificity) and long ones (specific, but often unseen);</li>
+      <li>explain how a mixer combines several models' predictions and learns which to trust;</li>
+      <li>convert between compressed size and bits per character;</li>
+      <li>explain why minimising a language model's training loss is the same goal as minimising compressed size.</li>
+    </ul>
+
+    <h3>Materials</h3>
+    <ul>
+      <li>The <a href="./lab.html">Build a compressor</a> page, where students switch compressor components on and off and watch bits per character change, and see a measured ladder of results on 1 MB of Wikipedia.</li>
+      <li>The <a href="./index.html">explainer</a>, with its per-character heatmap and inspector.</li>
+      <li>Unplugged fallback: printed screenshots of the heatmap, or the worksheet alone.</li>
+    </ul>
+
+    <h3>Lesson steps</h3>
+    <ol class="steps">
+      <li><span class="t">0–5 min</span><div><b>Hook.</b> Open the <a href="./index.html">explainer</a> with the Alice text. Ask: which characters are bright (expensive)? Usually the starts of words and names. Which are pale? The ends of common words and repeated phrases.</div></li>
+      <li><span class="t">5–15 min</span><div><b>Context models.</b> An order-2 model predicts the next character from the previous 2. Ask the class to predict after "th", then after "q", then after "xz". Point out: with 27 symbols there are 27² = 729 order-2 contexts, but 27⁶ = 387,420,489 order-6 contexts, so long contexts are usually unseen. Click a character in the explainer and compare what each model predicted.</div></li>
+      <li><span class="t">15–27 min</span><div><b>Lab investigation.</b> In the <a href="./lab.html">lab</a>, students first <i>predict</i> which component will matter most, then switch components off one at a time and record bits per character in a table. Compare with the measured ladder on the page.</div></li>
+      <li><span class="t">27–37 min</span><div><b>Mixing and the AI connection.</b> Explain mixing in log-odds (worksheet question 3). Then: a language model is trained to minimise the average −log <i>p</i> of the actual next token. That average is exactly the size an arithmetic coder would produce using the model. Better prediction and better compression are the same goal. Worksheet questions 1 to 5.</div></li>
+      <li><span class="t">37–43 min</span><div><b>Discussion</b> using the prompts below.</div></li>
+      <li><span class="t">43–45 min</span><div><b>Exit ticket:</b> "A model reaches 2 bits per character on a 1,000,000-character file. About how big is the compressed file?" (Answer: 250,000 bytes.)</div></li>
+    </ol>
+
+    <h3>Student worksheet</h3>
+    <ol class="ws">
+      <li>The next character is "e". Model X gave it probability 1/2. Model Y gave it 1/8. How many bits does each model spend on it? Which model is better here?</li>
+      <li>Convert:
+        <ol><li>A 1,000,000-character file compressed at 2 bits per character. How many bytes?</li><li>The explainer's compressor turns the first 1,000,000 bytes of Wikipedia into 264,366 bytes. What is that in bits per character?</li></ol></li>
+      <li>A mixer adds models' opinions in <i>log-odds</i>, where log-odds(<i>p</i>) = ln(<i>p</i> ÷ (1 − <i>p</i>)), then converts back. Both weights are 1.
+        <ol><li>Two models each say the next bit is 1 with probability 0.8. Show that the mixed probability is 16/17 ≈ 0.941. (Hint: odds of 4 to 1 and 4 to 1 multiply to 16 to 1.)</li><li>One model says 0.8 and the other says 0.2. What is the mix?</li><li>In part (a), what does the bit cost if it is 1? If it is 0? Compare with a single model saying 0.8.</li></ol></li>
+      <li>A coin lands heads 90% of the time. Find the average cost per flip for a model that predicts heads with probability (a) 0.9, (b) 0.99, (c) 0.5. What does this say about overconfidence?</li>
+      <li>Language model training usually reports loss in <i>nats</i> (natural log) per token. A character-level model has an average loss of 1.0 nat per character. How many bits per character is that? (1 nat = 1/ln 2 bits.)</li>
+      <li>Lab table: record the bits per character with every component on, then with each one switched off. Which component helped most? Was your prediction right?</li>
+    </ol>
+
+    <details class="key">
+      <summary>Answer key, Lesson 3</summary>
+      <ol class="ws">
+        <li>X: −log₂ ½ = 1 bit. Y: −log₂ ⅛ = 3 bits. X is better here, because it put more probability on what actually happened.</li>
+        <li>(a) <span class="work">1,000,000 × 2 ÷ 8 = 250,000 bytes</span> (4:1). (b) <span class="work">264,366 × 8 ÷ 1,000,000 ≈ 2.115 bits per character.</span></li>
+        <li>(a) <span class="work">ln 4 + ln 4 = ln 16, so the mixed odds are 16 : 1 and p = 16/17 ≈ 0.941.</span> Two models that agree make the mix more confident than either. (b) ln 4 + ln(1/4) = 0, so odds 1 : 1 and p = 0.5. They cancel out. (c) If the bit is 1: −log₂(16/17) ≈ 0.087 bits, against 0.322 bits for a single 0.8 model. If the bit is 0: −log₂(1/17) ≈ 4.087 bits, against 2.322 bits. Confidence pays off only when it is justified, which is why the mixer learns its weights from experience.</li>
+        <li>(a) <span class="work">0.9 × 0.152 + 0.1 × 3.322 ≈ 0.469 bits.</span> (b) <span class="work">0.9 × 0.0145 + 0.1 × 6.644 ≈ 0.677 bits.</span> (c) 1 bit. The honest model (a) is cheapest on average. The overconfident model saves a little on each head but pays heavily for every tail. No model can beat the true probabilities on average, which is why compressors correct over- and under-confidence (the explainer's SSE stage does this).</li>
+        <li><span class="work">1.0 ÷ ln 2 = 1.0 ÷ 0.693 ≈ 1.443 bits per character.</span></li>
+        <li>Answers come from the lab page. The skill being assessed is the method: one change at a time, a recorded baseline, and comparing outcomes with predictions. Students should notice that switching off a component can cost more on one kind of text than another.</li>
+      </ol>
+    </details>
+
+    <h3>Discussion prompts</h3>
+    <ul>
+      <li>A model that predicts text very well can compress it very well, and the reverse is also true. Does that mean a good compressor "understands" text? What would count as evidence either way?</li>
+      <li>The explainer's compressor costs about 3.7 bits per character on its 1,043-byte Alice sample, but about 2.1 on 1,000,000 bytes of Wikipedia. Why would a longer input compress better per character?</li>
+      <li>Large language models are trained by predicting the next token and nudging their weights to lower the cost, the same rule the mixer uses on a much smaller scale. What else changes when a model has billions of weights instead of the explainer mixer's 1,792 (7 models × 256 weight sets)?</li>
+    </ul>
+
+    <h3>Extension ideas</h3>
+    <ul>
+      <li>Read the <code>Predictor</code> class in the explainer's source and find where each model's context is built.</li>
+      <li>Look up the Hutter Prize, which rewards compressing a fixed extract of English Wikipedia, and its argument that compression measures intelligence. Write a one-page response.</li>
+      <li>Read "Language Modeling Is Compression" (Delétang et al., 2023), which uses large language models as compressors for text, images and audio.</li>
+      <li>Collect text in several languages, or source code, and compare bits per character in the explainer.</li>
+    </ul>
+  </article>
+
+  <!-- ===================== EMBEDS ===================== -->
+  <section class="col" id="embeds" aria-labelledby="emb-h">
+    <div class="eyebrow">For slides and learning platforms</div>
+    <h2 id="emb-h">Copy-paste embed snippets</h2>
+    <p>Each page has an embed mode that shows only the interactive widget and a one-line credit. Paste a snippet into any page, LMS or slide tool that accepts HTML iframes. Change <code>height</code> to fit your layout. On narrow screens the widgets stack into one column and need more height; for example, the calculator needs about 900 pixels on a phone.</p>
+    <div class="snip">
+      <div class="snip-head"><b>Live compressor (Explainer)</b><button type="button" data-copy="e1" aria-label="Copy embed code for the live compressor">Copy</button></div>
+      <pre id="e1">&lt;iframe src="https://frostbyrne.github.io/predict-explainer/#embed" title="Prediction is compression: live compressor" width="100%" height="1000" style="border:0" loading="lazy"&gt;&lt;/iframe&gt;</pre>
+    </div>
+    <div class="snip">
+      <div class="snip-head"><b>Build a compressor (Lab)</b><button type="button" data-copy="e2" aria-label="Copy embed code for the compressor lab">Copy</button></div>
+      <pre id="e2">&lt;iframe src="https://frostbyrne.github.io/predict-explainer/lab.html#embed" title="Build a compressor lab" width="100%" height="1140" style="border:0" loading="lazy"&gt;&lt;/iframe&gt;</pre>
+    </div>
+    <div class="snip">
+      <div class="snip-head"><b>Arithmetic coding</b><button type="button" data-copy="e3" aria-label="Copy embed code for arithmetic coding">Copy</button></div>
+      <pre id="e3">&lt;iframe src="https://frostbyrne.github.io/predict-explainer/arith.html#embed" title="Arithmetic coding step by step" width="100%" height="950" style="border:0" loading="lazy"&gt;&lt;/iframe&gt;</pre>
+    </div>
+    <div class="snip">
+      <div class="snip-head"><b>Guessing game</b><button type="button" data-copy="e4" aria-label="Copy embed code for the guessing game">Copy</button></div>
+      <pre id="e4">&lt;iframe src="https://frostbyrne.github.io/predict-explainer/guess.html#embed" title="Shannon's guessing game" width="100%" height="1100" style="border:0" loading="lazy"&gt;&lt;/iframe&gt;</pre>
+    </div>
+    <div class="snip">
+      <div class="snip-head"><b>Surprise calculator (this page)</b><button type="button" data-copy="e5" aria-label="Copy embed code for the surprise calculator">Copy</button></div>
+      <pre id="e5">&lt;iframe src="https://frostbyrne.github.io/predict-explainer/lessons.html#embed" title="Surprise calculator" width="100%" height="740" style="border:0" loading="lazy"&gt;&lt;/iframe&gt;</pre>
+    </div>
+    <p class="copied" id="copied" role="status"></p>
+  </section>
+
+  <!-- ===================== MISCONCEPTIONS ===================== -->
+  <section class="col mis" id="mis" aria-labelledby="mis-h">
+    <div class="eyebrow">Watch for these</div>
+    <h2 id="mis-h">Common misconceptions</h2>
+
+    <h3>"A good enough compressor can shrink any file."</h3>
+    <p>Impossible, by the pigeonhole principle. There are 2<sup><i>n</i></sup> different files of exactly <i>n</i> bits, but only 2<sup><i>n</i></sup> − 1 files shorter than <i>n</i> bits (1 + 2 + 4 + … + 2<sup><i>n</i>−1</sup>). For <i>n</i> = 3 that is 8 files and only 7 shorter ones. A lossless compressor must give every file a different output, or it could not decompress them all, so at least one file cannot get shorter. Compressors win on the files people actually have, such as text, by losing slightly on files nobody cares about, such as random noise.</p>
+
+    <h3>"Compress it twice and it gets even smaller."</h3>
+    <p>Good compressed output looks random, so a second pass finds nothing left to predict and usually adds a little. In our test in Node.js, the explainer's compressor turned the 1,043-byte Alice sample into 477 bytes, and compressing those 477 bytes again gave 493. gzip -9 went from 560 bytes to 583. The same applies to zipping JPEG photos or MP3 files, which are already compressed.</p>
+
+    <h3>"Each character is 8 bits of information."</h3>
+    <p>8 bits is the cost of <i>storing</i> a byte when you know nothing about it. The <i>information</i> depends on how predictable it is. A random letter carries log₂ 26 ≈ 4.7 bits. In English text, with a good model, most characters carry well under 2.</p>
+
+    <h3>"More information means more important or more meaningful."</h3>
+    <p>Shannon's information measures only surprise relative to a model. Random noise has the most information per character and no meaning at all.</p>
+
+    <h3>"Lossless compression throws away the unimportant parts."</h3>
+    <p>That is <i>lossy</i> compression, such as JPEG, MP3 and most video. Lossless compression, such as zip, gzip, PNG and the compressors on this site, gives back every bit exactly. The explainer proves this on every run by decompressing its output and comparing it byte for byte. AP Computer Science Principles covers lossless versus lossy compression in its Data big idea, so this distinction is worth making explicit.</p>
+
+    <h3>"A confident model is a good model."</h3>
+    <p>Only if it is right. A model that says "impossible" (p = 0) about something that then happens would need infinitely many bits, so practical compressors never predict exactly 0 or 1. The explainer's compressor hands its arithmetic coder probabilities rounded to steps of 1/4096 and kept between 1/4096 and 4095/4096, so a single bit can never cost more than 12 bits. Worksheet question 4 in Lesson 3 shows that, on average, honest probabilities beat overconfident ones.</p>
+
+    <h3>"Arithmetic coding needs infinitely precise numbers."</h3>
+    <p>On paper the fractions grow without limit, but real coders keep a fixed-size integer interval and send out the leading bits as soon as the low and high ends agree on them. The explainer's coder uses 32-bit integers.</p>
+  </section>
+
+  <!-- ===================== GLOSSARY ===================== -->
+  <section class="col" id="gloss" aria-labelledby="gloss-h">
+    <div class="eyebrow">Shared vocabulary</div>
+    <h2 id="gloss-h">Glossary</h2>
+    <dl class="gloss">
+      <dt>Bit</dt><dd>One binary digit, 0 or 1. Also the unit of information: the information in one fair yes/no answer.</dd>
+      <dt>Information content (surprisal)</dt><dd>The cost −log₂ <i>p</i> bits of an event the model gave probability <i>p</i>.</dd>
+      <dt>Entropy</dt><dd>The average information content of a source, Σ −<i>p</i> log₂ <i>p</i>. No lossless code can beat it on average.</dd>
+      <dt>Cross-entropy</dt><dd>The average cost when you code real data with a model's probabilities. It equals the entropy only if the model's probabilities are exactly right. This is the loss language models are trained to lower.</dd>
+      <dt>Model</dt><dd>Anything that assigns probabilities to what comes next.</dd>
+      <dt>Context</dt><dd>The recent history a model looks at when predicting.</dd>
+      <dt>Order-<i>n</i> model</dt><dd>A model whose context is the previous <i>n</i> symbols. Order 0 uses only overall frequencies.</dd>
+      <dt>Mixer</dt><dd>Combines several models' predictions, weighting each by how well it has done recently. In the explainer it is a one-layer neural network trained one bit at a time.</dd>
+      <dt>Log-odds</dt><dd>ln(<i>p</i> ÷ (1 − <i>p</i>)). Adding log-odds multiplies odds, which is how a logistic mixer combines evidence.</dd>
+      <dt>Arithmetic coding</dt><dd>Encodes a whole message as one number in an interval whose width is the product of the symbols' probabilities, so it spends almost exactly −log₂ <i>p</i> bits per symbol.</dd>
+      <dt>Huffman coding</dt><dd>Gives each symbol its own whole-bit codeword. Optimal among such codes, but never below 1 bit per symbol.</dd>
+      <dt>LZ77</dt><dd>The repeat-finding method behind gzip, zip and PNG: replace a repeated string with "copy <i>length</i> bytes from <i>distance</i> back".</dd>
+      <dt>Lossless / lossy</dt><dd>Lossless compression restores the original exactly. Lossy compression discards detail people are unlikely to notice.</dd>
+      <dt>Bits per character</dt><dd>Compressed size in bits divided by the number of characters. Uncompressed ASCII text is 8.</dd>
+      <dt>Pigeonhole principle</dt><dd>If more items than boxes, some box holds two. It is why no compressor can shrink every file.</dd>
+    </dl>
+  </section>
+
+  <footer class="col">
+    <p><b>License.</b> These lesson plans and all the interactive pages are MIT licensed and free to use, copy, adapt and print for classrooms. A credit link to <a href="https://frostbyrne.github.io/predict-explainer/">https://frostbyrne.github.io/predict-explainer/</a> is appreciated.</p>
+    <p><b>Curriculum note.</b> AP Computer Science Principles covers lossless and lossy data compression under its Data big idea. Lessons 1 and 2 also fit units on probability and logarithms, and Lesson 3 fits introductory machine-learning units.</p>
+    <p><b>Sample texts</b> are from <i>Alice's Adventures in Wonderland</i> (Lewis Carroll, 1865, public domain), or were written for this project. The pages load fonts from Google Fonts. Everything else runs in the browser.</p>
+  </footer>
+</div>
+
+<script>
+"use strict";
+(() => {
+const $ = (id) => document.getElementById(id);
+if (location.hash === "#embed") document.body.classList.add("embed");
+
+// ---- exact probability parsing (BigInt fractions) ----
+const gcd = (a, b) => { while (b) { [a, b] = [b, a % b]; } return a; };
+function dec(s) { // "0.125" -> [125n, 1000n]
+  if (!/^\d*\.?\d+$|^\d+\.$/.test(s)) return null;
+  const [i, f = ""] = s.split(".");
+  return [BigInt((i || "0") + f), 10n ** BigInt(f.length)];
+}
+function reduce([n, d]) { const g = gcd(n, d) || 1n; return [n / g, d / g]; }
+function parseP(raw) {
+  const s = raw.trim().replace(/\s+/g, "").replace(/−/g, "-");
+  if (!s) return { err: "Enter a probability." };
+  let fr = null, m;
+  if ((m = s.match(/^([\d.]+)\/([\d.]+)$/))) { const a = dec(m[1]), b = dec(m[2]); if (a && b) { if (b[0] === 0n) return { err: "Cannot divide by zero." }; fr = [a[0] * b[1], a[1] * b[0]]; } }
+  else if ((m = s.match(/^([\d.]+)%$/))) { const a = dec(m[1]); if (a) fr = [a[0], a[1] * 100n]; }
+  else fr = dec(s);
+  if (!fr) return { err: `"${raw.trim()}" is not a probability. Try 1/8, 0.125 or 12.5%.` };
+  fr = reduce(fr);
+  if (fr[0] > fr[1]) return { err: "A probability cannot be more than 1." };
+  if (fr[0] === 0n) return { zero: true, fr };
+  return { fr };
+}
+function lg(n) { // log2 of a positive BigInt
+  const len = n.toString(2).length;
+  if (len <= 53) return Math.log2(Number(n));
+  const sh = BigInt(len - 53); return Math.log2(Number(n >> sh)) + Number(sh);
+}
+const bitsOf = (fr) => lg(fr[1]) - lg(fr[0]);
+function fmtBits(x) {
+  const r = Math.round(x);
+  const s = Math.abs(x - r) < 1e-9 ? String(r) : x < 0.1 ? x.toPrecision(3) : x.toFixed(3);
+  return s + (s === "1" ? " bit" : " bits");
+}
+const fracStr = (fr) => fr[1] === 1n ? String(fr[0]) : `${fr[0]}/${fr[1]}`;
+function approx(fr) {
+  const b = bitsOf(fr), v = Math.pow(2, -b);
+  return v >= 1e-4 ? String(+v.toPrecision(4)) : v.toExponential(3);
+}
+
+function updateP() {
+  const r = parseP($("pin").value);
+  $("pin").setAttribute("aria-invalid", r.err ? "true" : "false");
+  $("perr").textContent = r.err || "";
+  if (r.err) return;
+  if (r.zero) {
+    $("pbits").textContent = "∞ bits"; $("pbar").style.width = "100%";
+    $("pdesc").textContent = "An event the model calls impossible cannot be encoded at all. This is why compressors never predict exactly 0.";
+    return;
+  }
+  const b = bitsOf(r.fr);
+  $("pbits").textContent = fmtBits(b);
+  $("pbar").style.width = Math.min(100, b / 16 * 100).toFixed(1) + "%";
+  const inv = Math.pow(2, b);
+  const exact = Math.abs(b - Math.round(b)) < 1e-9 && b > 0 && b <= 60;
+  $("pdesc").textContent = b === 0 ? "A certain event tells you nothing new."
+    : `p = ${fracStr(r.fr)}${r.fr[1] === 1n ? "" : " ≈ " + approx(r.fr)}: a 1-in-${inv < 1e6 ? +inv.toPrecision(4) : inv.toExponential(2)} chance. ` +
+      (exact ? `As surprising as ${Math.round(b)} fair coin flip${Math.round(b) === 1 ? "" : "s"} all coming up heads.` : `Between ${Math.floor(b)} and ${Math.ceil(b)} coin flips' worth of surprise.`);
+}
+
+function updateM() {
+  const parts = $("min").value.split(/[\s,;]+/).filter(Boolean);
+  const bad = (msg) => { $("min").setAttribute("aria-invalid", "true"); $("merr").textContent = msg; };
+  if (!parts.length) return bad("Enter one or more probabilities, separated by commas.");
+  if (parts.length > 200) return bad("Please use at most 200 symbols.");
+  let w = [1n, 1n]; const chips = [];
+  for (const p of parts) {
+    const r = parseP(p);
+    if (r.err) return bad(r.err);
+    if (r.zero) return bad("A symbol with probability 0 cannot be encoded: its cost is infinite.");
+    w = reduce([w[0] * r.fr[0], w[1] * r.fr[1]]);
+    chips.push(`${fracStr(r.fr)} → ${fmtBits(bitsOf(r.fr))}`);
+  }
+  $("min").setAttribute("aria-invalid", "false"); $("merr").textContent = "";
+  $("mbits").textContent = fmtBits(bitsOf(w));
+  const fs = fracStr(w);
+  $("mwidth").textContent = fs.length <= 40 ? `${fs}${w[1] === 1n ? "" : " ≈ " + approx(w)}` : `≈ ${approx(w)}`;
+  const box = $("mchips"); box.textContent = "";
+  for (const c of chips.slice(0, 24)) { const s = document.createElement("span"); s.textContent = c; box.appendChild(s); }
+  if (chips.length > 24) { const s = document.createElement("span"); s.textContent = `+${chips.length - 24} more`; box.appendChild(s); }
+}
+
+$("pin").addEventListener("input", updateP);
+$("min").addEventListener("input", updateM);
+document.querySelectorAll("button[data-p]").forEach((b) => b.addEventListener("click", () => { $("pin").value = b.dataset.p; updateP(); }));
+updateP(); updateM();
+
+// ---- answer keys ----
+const keys = () => document.querySelectorAll("details.key");
+$("showkeys").addEventListener("change", (e) => keys().forEach((d) => { d.open = e.target.checked; }));
+keys().forEach((d) => d.addEventListener("toggle", () => {
+  const all = [...keys()]; $("showkeys").checked = all.every((x) => x.open);
+}));
+
+// ---- copy buttons ----
+async function copyText(el) {
+  const text = el.textContent;
+  try { await navigator.clipboard.writeText(text); return true; } catch (e) { /* fall through */ }
+  const sel = getSelection(), range = document.createRange(); range.selectNodeContents(el); sel.removeAllRanges(); sel.addRange(range);
+  try { if (document.execCommand("copy")) return true; } catch (e) { /* ignore */ }
+  return false;
+}
+document.querySelectorAll("button[data-copy]").forEach((b) => b.addEventListener("click", async () => {
+  const ok = await copyText($(b.dataset.copy));
+  const name = b.previousElementSibling ? b.previousElementSibling.textContent : "Snippet";
+  $("copied").textContent = ok ? `Copied: ${name}.` : `Selected. Press Ctrl+C (or ⌘C) to copy.`;
+  b.textContent = ok ? "Copied" : "Selected";
+  setTimeout(() => { b.textContent = "Copy"; }, 1600);
+}));
+})();
+</script>
