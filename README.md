@@ -1,5 +1,7 @@
 # Prediction is compression
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25011754.svg)](https://doi.org/10.5281/zenodo.25011754)
+
 An interactive, in-browser explainer of how modern lossless compressors work. A real
 context-mixing compressor (the same family as PAQ, cmix and the Hutter Prize entries)
 reads your text one bit at a time. Every character is shaded by how many bits it cost,
